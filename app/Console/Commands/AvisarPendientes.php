@@ -109,10 +109,8 @@ class AvisarPendientes extends Command
 
     private function proximaJornadaPorEmpezar(int $idTemporada): ?array
     {
-        $proximoPartido = CalendarioPartido::where('id_temporada', $idTemporada)
-            ->where('estado', 'Programado')
-            ->orderBy('horario_estimado')
-            ->first();
+        // Sin contar los adelantados de otra jornada: avisaría de la J23 en plena J15.
+        $proximoPartido = CalendarioPartido::proximoPartidoPorEmpezar($idTemporada);
 
         if (! $proximoPartido) {
             return null;

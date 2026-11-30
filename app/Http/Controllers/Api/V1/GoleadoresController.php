@@ -65,6 +65,24 @@ class GoleadoresController extends Controller
             }
         }
 
+        // Jugadores de un equipo cuyo partido de esta jornada ya ha empezado (adelantados).
+        $equiposEmpezados = CalendarioPartido::equiposConPartidoEmpezado((int) $liga->id_temporada, $jornada);
+        $columna = CalendarioPartido::columnaEquipoDeJugador();
+
+        if ($equiposEmpezados && $columna) {
+            $yaElegidos = GoleadorJornada::where('id_usuario', $request->user()->id)
+                ->where('id_liga', $liga->id)
+                ->where('jornada', $jornada)
+                ->pluck('id_jugador')
+                ->flip();
+
+            foreach (Jugador::whereIn($columna, $equiposEmpezados)->pluck('id') as $id) {
+                if (! isset($yaElegidos[$id])) {
+                    $motivos[$id] ??= 'Su partido de esta jornada ya ha empezado';
+                }
+            }
+        }
+
         return response()->json(['data' => $motivos]);
     }
 
@@ -87,6 +105,27 @@ class GoleadoresController extends Controller
 
         if ($motivo = app(\App\Services\AperturaJornadas::class)->motivoCerrada($liga, $jornada)) {
             return response()->json(['message' => $motivo], 422);
+        }
+
+        // Un partido adelantado ya empezado: sus jugadores no se pueden elegir ahora (se
+        // sabría quién marcó). Los que ya tenías elegidos de antes se quedan.
+        $equiposEmpezados = CalendarioPartido::equiposConPartidoEmpezado((int) $liga->id_temporada, $jornada);
+        $columna = CalendarioPartido::columnaEquipoDeJugador();
+
+        if ($equiposEmpezados && $columna) {
+            $yaElegidos = GoleadorJornada::where('id_usuario', $request->user()->id)
+                ->where('id_liga', $liga->id)
+                ->where('jornada', $jornada)
+                ->pluck('id_jugador')
+                ->all();
+            $nuevos = array_diff($validated['jugadores'], $yaElegidos);
+            $tarde = $nuevos ? Jugador::whereIn('id', $nuevos)->whereIn($columna, $equiposEmpezados)->pluck('nombre') : collect();
+
+            if ($tarde->isNotEmpty()) {
+                return response()->json([
+                    'message' => 'Su partido de esta jornada ya ha empezado, así que ya no se pueden elegir: '.$tarde->implode(', ').'.',
+                ], 422);
+            }
         }
 
         $jugadoresAnteriores = GoleadorJornada::where('id_usuario', $request->user()->id)

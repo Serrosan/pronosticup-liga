@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CalendarioPartido;
 use App\Models\CartaUsuario;
 use App\Models\ConfiguracionPuntos;
 use App\Models\EventoPartido;
@@ -165,6 +166,9 @@ class MotorEfectosCartas
 
         foreach ($cartas as $carta) {
             $disponibles = $partidosFallidos->diff($protegidos);
+            // No protege partidos que ya habían empezado al jugar la carta (adelantados).
+            $empezados = $this->idsEmpezadosAntesDe($carta, $disponibles->map(fn ($x) => is_object($x) ? (int) $x->id : (int) $x));
+            $disponibles = $disponibles->reject(fn ($x) => $empezados->contains(is_object($x) ? (int) $x->id : (int) $x));
             $protegidosPorEstaCarta = $registro[$carta->tipoCarta->codigo_efecto]->partidosAProteger($carta, $disponibles);
 
             if ($protegidosPorEstaCarta->isNotEmpty()) {
@@ -231,6 +235,10 @@ class MotorEfectosCartas
                 ->whereIn('tipo_evento', ['AciertoExacto', 'AciertoDiferencia', 'Acierto1x2', 'Fallo'])
                 ->get();
 
+            // No cuentan los partidos que ya habían empezado al jugar la carta (adelantados).
+            $empezados = $this->idsEmpezadosAntesDe($carta, $eventosDeLaJornada->pluck('id_partido')->filter());
+            $eventosDeLaJornada = $eventosDeLaJornada->reject(fn ($e) => $empezados->contains((int) $e->id_partido));
+
             $resultado = $registro[$carta->tipoCarta->codigo_efecto]->evaluar($eventosDeLaJornada);
 
             if ($resultado['cumplido']) {
@@ -251,6 +259,25 @@ class MotorEfectosCartas
         }
 
         return $puntosPorUsuario;
+    }
+
+    /**
+     * Las cartas de toda la jornada (Crack, Amuleto) no cuentan los partidos que ya
+     * habían empezado cuando se jugó la carta: con un adelantado (dos de la J23 jugados
+     * el 02/12 y la carta jugada en enero) se sabría ya si se acertó. En una jornada
+     * normal no quita nada: las cartas se juegan antes de que empiece.
+     */
+    private function idsEmpezadosAntesDe(CartaUsuario $carta, Collection $idsPartidos): Collection
+    {
+        if (! $carta->jugada_en || $idsPartidos->isEmpty()) {
+            return collect();
+        }
+
+        return CalendarioPartido::whereIn('id', $idsPartidos->all())
+            ->whereNotNull('horario_estimado')
+            ->where('horario_estimado', '<=', $carta->jugada_en)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id);
     }
 
     // ------------------------------------------------------------------

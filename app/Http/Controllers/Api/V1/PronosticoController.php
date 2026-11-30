@@ -35,8 +35,14 @@ class PronosticoController extends Controller
             return response()->json(['message' => 'Esta jornada ya no admite pronósticos: ya ha empezado al menos un partido.'], 422);
         }
 
+        // Además de la jornada, el propio partido: uno adelantado no bloquea su jornada,
+        // pero en cuanto empieza ya no se puede pronosticar (se sabría el resultado).
+        if (! $partido->admitePronosticos()) {
+            return response()->json(['message' => 'Este partido ya ha empezado: no admite pronósticos.'], 422);
+        }
+
         // Ligas con cartas: la jornada se abre cuando termina la anterior (ver AperturaJornadas).
-        if ($motivo = app(\App\Services\AperturaJornadas::class)->motivoCerrada($liga, (int) $partido->jornada)) {
+        if ($motivo = app(\App\Services\AperturaJornadas::class)->motivoCerrada($liga, (int) $partido->jornada, $partido)) {
             return response()->json(['message' => $motivo], 422);
         }
 
@@ -45,8 +51,18 @@ class PronosticoController extends Controller
         // Prevalidación de Faltas tipo "requisito de pronóstico" (Todo queda en
         // casa / Visita Obligada): si guardar esto deja matemáticamente
         // imposible cumplir el requisito, se bloquea ANTES de tocar la BD.
-        $totalPartidosJornada = CalendarioPartido::where('id_temporada', $liga->id_temporada)
+        // Solo cuentan los partidos que aún se pueden pronosticar y los que ya tienes
+        // pronosticados: un adelantado ya jugado sin pronóstico no puede ayudar a cumplir.
+        $partidosDeLaJornada = CalendarioPartido::where('id_temporada', $liga->id_temporada)
             ->where('jornada', $partido->jornada)
+            ->get();
+        $conMiPronostico = Pronostico::where('id_usuario', $request->user()->id)
+            ->where('id_liga', $liga->id)
+            ->whereIn('id_partido', $partidosDeLaJornada->pluck('id'))
+            ->pluck('id_partido')
+            ->flip();
+        $totalPartidosJornada = $partidosDeLaJornada
+            ->filter(fn ($p) => $p->admitePronosticos() || isset($conMiPronostico[$p->id]))
             ->count();
 
         $otrosPronosticosDeEstaJornada = Pronostico::where('id_usuario', $request->user()->id)
@@ -423,10 +439,8 @@ class PronosticoController extends Controller
             return response()->json(['data' => ['jornada' => null, 'pendientes' => 0]]);
         }
 
-        $proximoPartido = CalendarioPartido::where('id_temporada', $liga->id_temporada)
-            ->where('estado', 'Programado')
-            ->orderBy('horario_estimado')
-            ->first();
+        // Sin contar los adelantados de otra jornada (ver el modelo).
+        $proximoPartido = CalendarioPartido::proximoPartidoPorEmpezar((int) $liga->id_temporada);
 
         if (! $proximoPartido) {
             return response()->json(['data' => ['jornada' => null, 'pendientes' => 0]]);

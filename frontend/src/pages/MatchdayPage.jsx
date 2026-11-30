@@ -222,6 +222,8 @@ function MatchdayPage() {
 
   const grupos = partidos ? agruparPorDia(partidos) : []
   const sinPronosticar = partidos ? partidos.filter((p) => p.estado === 'Programado' && !p.mi_pronostico) : []
+  // Partidos adelantados que ya se pueden pronosticar aunque la jornada siga cerrada.
+  const abiertosAparte = partidos ? partidos.filter((p) => p.abierto_aparte) : []
   const todosJugados = partidos && partidos.length > 0 && partidos.every((p) => p.estado === 'Jugado')
   const textoActualizacion = !todosJugados ? formatearActualizacion(data?.ultimaActualizacion) : null
 
@@ -254,6 +256,11 @@ function MatchdayPage() {
         <div className="max-w-md mx-auto mb-6 bg-borde/10 border border-borde/30 rounded-lg px-4 py-3 text-center">
           <p className="font-body text-sm text-texto font-semibold">🔒 Todavía no se puede pronosticar</p>
           <p className="font-body text-xs text-borde mt-1">{data.apertura}</p>
+          {abiertosAparte.length > 0 && (
+            <p className="font-body text-xs text-texto font-semibold mt-2">
+              ⏩ Menos {abiertosAparte.length === 1 ? 'el partido adelantado' : `los ${abiertosAparte.length} partidos adelantados`}: {abiertosAparte.length === 1 ? 'ese ya puedes pronosticarlo' : 'esos ya puedes pronosticarlos'} abajo, hasta que empiecen.
+            </p>
+          )}
         </div>
       )}
 
@@ -277,13 +284,13 @@ function MatchdayPage() {
           {partidosDelDia.length === 1 ? (
             <div className="flex justify-center">
               <div className="w-full max-w-md">
-                <MatchCard partido={{ ...partidosDelDia[0], jornada }} jornadaBloqueada={data?.jornadaBloqueada || cerrada} motivoBloqueo={motivoCerrada} />
+                <MatchCard partido={{ ...partidosDelDia[0], jornada }} jornadaBloqueada={(data?.jornadaBloqueada || cerrada) && !partidosDelDia[0].abierto_aparte} motivoBloqueo={motivoCerrada} />
               </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 max-w-4xl mx-auto">
               {partidosDelDia.map((partido) => (
-                <MatchCard key={partido.id} partido={{ ...partido, jornada }} jornadaBloqueada={data?.jornadaBloqueada || cerrada} motivoBloqueo={motivoCerrada} />
+                <MatchCard key={partido.id} partido={{ ...partido, jornada }} jornadaBloqueada={(data?.jornadaBloqueada || cerrada) && !partido.abierto_aparte} motivoBloqueo={motivoCerrada} />
               ))}
             </div>
           )}

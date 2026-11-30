@@ -59,10 +59,21 @@ class SincronizarPartidosJob implements ShouldQueue
                 } elseif (in_array($estadoApi, ['POSTPONED', 'CANCELLED', 'SUSPENDED'])) {
                     $datosActualizar['estado'] = 'Aplazado';
                 } elseif (in_array($estadoApi, ['SCHEDULED', 'TIMED'])) {
-                    $datosActualizar = array_merge($datosActualizar, [
-                        'estado' => 'Programado',
-                        'horario_estimado' => Carbon::parse($partidoApi['utcDate'])->setTimezone(config('app.timezone')),
-                    ]);
+                    $horarioApi = Carbon::parse($partidoApi['utcDate'])->setTimezone(config('app.timezone'));
+
+                    // football-data aún no ha recogido el adelanto: el partido ya debería estar
+                    // jugándose (hora puesta a mano en el admin) y la API lo sigue dando para
+                    // dentro de días. No se le devuelve la fecha vieja: se reabriría a los
+                    // pronósticos con el resultado ya sabido. Si de verdad se aplazó, saltará
+                    // el aviso de partido atascado y se corrige a mano en Calendario.
+                    if ($partido->horario_estimado && $partido->horario_estimado->lte(now()) && $horarioApi->gt($partido->horario_estimado->copy()->addDay())) {
+                        \Illuminate\Support\Facades\Log::warning("football-data da el partido {$partido->id} para el {$horarioApi->format('d/m H:i')}, pero tenía que jugarse el {$partido->horario_estimado->format('d/m H:i')}: no se cambia su hora.");
+                    } else {
+                        $datosActualizar = array_merge($datosActualizar, [
+                            'estado' => 'Programado',
+                            'horario_estimado' => $horarioApi,
+                        ]);
+                    }
                 }
 
                 $acabaDeTerminar = $estadoApi === 'FINISHED' && $partido->estado !== 'Jugado';

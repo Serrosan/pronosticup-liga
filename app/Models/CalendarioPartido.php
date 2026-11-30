@@ -155,4 +155,111 @@ class CalendarioPartido extends Model
 
         return abs($this->horario_estimado->timestamp - $mediana) > $ventanaSegundos;
     }
+
+    /**
+     * ¿Se puede pronosticar todavía ESTE partido? Solo si está "Programado" y no ha
+     * llegado su hora. Va además de jornadaBloqueada(): un partido adelantado
+     * (descolgado) no bloquea su jornada, pero él sí queda cerrado al empezar.
+     */
+    public function admitePronosticos(): bool
+    {
+        if ($this->estado !== 'Programado') {
+            return false;
+        }
+
+        // Su hora ya pasada lo cierra solo si es un adelantado: en una jornada normal
+        // manda el estado (las horas provisionales de las 00:00 no cierran nada).
+        if ($this->horario_estimado && $this->horario_estimado->lte(now())) {
+            return ! $this->esAdelantadoDeSuJornada();
+        }
+
+        return true;
+    }
+
+    /**
+     * Ids de los partidos ADELANTADOS de una jornada (todos los partidos pasados son de
+     * la misma jornada): caen más de 5 días antes del grueso, como los dos de la J23
+     * jugados el 02/12. Misma regla de la mediana que jornadaBloqueada().
+     */
+    public static function idsAdelantados(\Illuminate\Support\Collection $partidosDeUnaJornada): \Illuminate\Support\Collection
+    {
+        $timestamps = $partidosDeUnaJornada->pluck('horario_estimado')->filter()->map(fn ($h) => $h->timestamp)->sort()->values();
+
+        if ($timestamps->isEmpty()) {
+            return collect();
+        }
+
+        $mediana = $timestamps[intdiv($timestamps->count(), 2)];
+
+        return $partidosDeUnaJornada
+            ->filter(fn ($p) => $p->horario_estimado && $p->horario_estimado->timestamp < $mediana - 5 * 24 * 60 * 60)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->values();
+    }
+
+    /** ¿Este partido se juega más de 5 días ANTES que el grueso de su jornada? */
+    public function esAdelantadoDeSuJornada(): bool
+    {
+        $deSuJornada = self::where('id_temporada', $this->id_temporada)->where('jornada', $this->jornada)->get(['id', 'horario_estimado']);
+
+        return self::idsAdelantados($deSuJornada)->contains((int) $this->id);
+    }
+
+    /** ¿Ha empezado ya (o se ha jugado)? Un aplazado o un programado futuro, no. */
+    public function haEmpezado(): bool
+    {
+        if (in_array($this->estado, ['En juego', 'Jugado'], true)) {
+            return true;
+        }
+
+        return $this->estado === 'Programado' && ! $this->admitePronosticos();
+    }
+
+    /**
+     * Equipos cuyo partido de esa jornada ya ha empezado: de ellos no se pueden elegir
+     * goleadores (se sabría ya quién marcó). Con una jornada normal da igual, porque al
+     * empezar el primer partido la jornada entera se bloquea; importa con los adelantados.
+     *
+     * @return array<int,int>
+     */
+    public static function equiposConPartidoEmpezado(int $idTemporada, int $jornada): array
+    {
+        return self::where('id_temporada', $idTemporada)
+            ->where('jornada', $jornada)
+            ->get()
+            ->filter(fn ($p) => $p->haEmpezado())
+            ->flatMap(fn ($p) => [(int) $p->id_equipo_local, (int) $p->id_equipo_visitante])
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /** Columna del equipo actual en la tabla de jugadores (null si no hay ninguna conocida). */
+    public static function columnaEquipoDeJugador(): ?string
+    {
+        static $columna = false;
+
+        if ($columna === false) {
+            $columna = collect(['id_equipo', 'id_equipo_actual'])
+                ->first(fn ($c) => \Illuminate\Support\Facades\Schema::hasColumn('jugadores', $c));
+        }
+
+        return $columna;
+    }
+
+    /**
+     * El próximo partido por empezar SIN contar los descolgados de su jornada: un
+     * adelantado de la J23 jugado en plena J15 no hace que "la próxima jornada" sea la 23.
+     * Si solo quedan descolgados, el primero.
+     */
+    public static function proximoPartidoPorEmpezar(int $idTemporada): ?self
+    {
+        $pendientes = self::where('id_temporada', $idTemporada)
+            ->where('estado', 'Programado')
+            ->orderBy('horario_estimado')
+            ->get();
+
+        return $pendientes->first(fn ($p) => ! $p->estaDescolgadoDeSuJornada()) ?? $pendientes->first();
+    }
 }

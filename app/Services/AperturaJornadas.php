@@ -18,9 +18,16 @@ use Illuminate\Support\Carbon;
 class AperturaJornadas
 {
     /** null si la jornada está abierta; si no, el texto que explica cuándo se abre. */
-    public function motivoCerrada(Liga $liga, int $jornada): ?string
+    public function motivoCerrada(Liga $liga, int $jornada, ?CalendarioPartido $partido = null): ?string
     {
         if ($liga->tipo !== 'ConExtras') {
+            return null;
+        }
+
+        // Un partido ADELANTADO (se juega más de 5 días antes que el resto de su
+        // jornada) se puede pronosticar ya, aunque su jornada siga cerrada: si no,
+        // se jugaría sin que nadie pudiera pronosticarlo. Se cierra al empezar.
+        if ($partido && $partido->admitePronosticos() && $partido->esAdelantadoDeSuJornada()) {
             return null;
         }
 

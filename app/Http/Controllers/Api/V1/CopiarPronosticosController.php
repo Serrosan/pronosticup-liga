@@ -65,7 +65,8 @@ class CopiarPronosticosController extends Controller
                 $clave = "{$pronostico->partido->id_equipo_local}-{$pronostico->partido->id_equipo_visitante}";
                 $partidoDestino = $idsPartidosDestino->get($clave);
 
-                if (! $partidoDestino) {
+                // Un partido que ya ha empezado (p. ej. un adelantado) no se copia.
+                if (! $partidoDestino || ! $partidoDestino->admitePronosticos()) {
                     continue;
                 }
 
@@ -91,6 +92,20 @@ class CopiarPronosticosController extends Controller
             ->where('id_usuario', $request->user()->id)
             ->where('jornada', $jornada)
             ->pluck('id_jugador');
+
+        // Tampoco jugadores de un equipo cuyo partido de esta jornada ya ha empezado.
+        $equiposEmpezados = CalendarioPartido::equiposConPartidoEmpezado((int) $ligaDestino->id_temporada, $jornada);
+        $columna = CalendarioPartido::columnaEquipoDeJugador();
+
+        if ($goleadoresOrigen->isNotEmpty() && $equiposEmpezados && $columna) {
+            $yaEnDestino = GoleadorJornada::where('id_liga', $ligaDestino->id)
+                ->where('id_usuario', $request->user()->id)
+                ->where('jornada', $jornada)
+                ->pluck('id_jugador')
+                ->flip();
+            $deEquiposEmpezados = \App\Models\Jugador::whereIn('id', $goleadoresOrigen)->whereIn($columna, $equiposEmpezados)->pluck('id')->flip();
+            $goleadoresOrigen = $goleadoresOrigen->reject(fn ($id) => isset($deEquiposEmpezados[$id]) && ! isset($yaEnDestino[$id]))->values();
+        }
 
         $copiadosGoleadores = 0;
 

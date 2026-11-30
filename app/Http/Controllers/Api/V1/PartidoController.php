@@ -64,10 +64,19 @@ class PartidoController extends Controller
         // progreso real mientras va pronosticando — no solo al guardar el partido que
         // ya lo rompería. Solo tiene sentido mirarlo en ligas con el modo Cartas.
         $faltaActiva = $liga->tipo === 'ConExtras'
-            ? $this->motorFaltas->estadoRequisitoPronostico($liga->id, $request->user()->id, $jornada, $partidos->pluck('id'))
+            ? $this->motorFaltas->estadoRequisitoPronostico($liga->id, $request->user()->id, $jornada, $partidos->filter(fn ($p) => $p->admitePronosticos() || $misPronosticos->has($p->id))->pluck('id'))
             : null;
 
         $motivoCerrada = app(\App\Services\AperturaJornadas::class)->motivoCerrada($liga, $jornada);
+
+        // Partidos adelantados (p. ej. dos de la J23 jugados en plena J15): se marcan, y
+        // si su jornada sigue cerrada se pueden pronosticar ya, hasta que empiecen.
+        $adelantados = CalendarioPartido::idsAdelantados($partidos);
+        $datos = $datos->map(fn ($d) => $d + [
+            'adelantado' => $adelantados->contains($d['id']),
+            'abierto_aparte' => $motivoCerrada !== null && $adelantados->contains($d['id'])
+                && $partidos->firstWhere('id', $d['id'])->admitePronosticos(),
+        ]);
 
         return response()->json([
             'data' => $datos,

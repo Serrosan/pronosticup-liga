@@ -151,6 +151,10 @@ function MatchCard({ partido, jornadaBloqueada = false, motivoBloqueo = null }) 
 
       {pendiente && <p className="text-center font-body text-[11px] text-borde mt-1">{AYUDA_PENDIENTE}</p>}
 
+      {partido.adelantado && partido.estado === 'Programado' && (
+        <p className="text-center font-body text-[11px] text-texto mt-1">⏩ Partido adelantado: se juega antes que el resto de su jornada y se cierra al empezar.</p>
+      )}
+
       {partido.estado === 'Jugado' && partido.mi_pronostico && (
         <p
           className="text-center font-body text-sm mt-1"

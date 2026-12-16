@@ -96,6 +96,9 @@ Route::prefix('v1')->group(function () {
     Route::post('/mis-cartas/abrir-siguiente', [\App\Http\Controllers\Api\V1\MisCartasController::class, 'abrirSiguiente']);
     Route::get('/catalogo-cartas', [\App\Http\Controllers\Api\V1\CatalogoCartasController::class, 'index']);
     Route::post('/mis-cartas/{cartaUsuario}/descartar', [\App\Http\Controllers\Api\V1\MisCartasController::class, 'descartar']);
+    Route::post('/mis-cartas/{cartaUsuario}/fundir', [\App\Http\Controllers\Api\V1\ForjaController::class, 'fundir']);
+    Route::get('/forja', [\App\Http\Controllers\Api\V1\ForjaController::class, 'estado']);
+    Route::post('/forja/tirada', [\App\Http\Controllers\Api\V1\ForjaController::class, 'tirada']);
     Route::post('/mis-cartas/{cartaUsuario}/jugar', [\App\Http\Controllers\Api\V1\MisCartasController::class, 'jugar']);
     Route::post('/mis-cartas/{cartaUsuario}/jugar-falta', [\App\Http\Controllers\Api\V1\MisCartasController::class, 'jugarFalta']);
     Route::get('/liga-activa/miembros', [\App\Http\Controllers\Api\V1\LigaPersonalizacionController::class, 'miembros']);
@@ -212,6 +215,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/importar-historico', [\App\Http\Controllers\Api\V1\Admin\HistoricoImportController::class, 'importar']);
         Route::get('/ligas/{liga}/configuracion-cartas', [\App\Http\Controllers\Api\V1\Admin\ConfiguracionCartasLigaAdminController::class, 'mostrar']);
         Route::put('/ligas/{liga}/configuracion-cartas', [\App\Http\Controllers\Api\V1\Admin\ConfiguracionCartasLigaAdminController::class, 'actualizar']);
+        Route::get('/ligas/{liga}/configuracion-forja', [\App\Http\Controllers\Api\V1\Admin\ConfiguracionForjaAdminController::class, 'mostrar']);
+        Route::put('/ligas/{liga}/configuracion-forja', [\App\Http\Controllers\Api\V1\Admin\ConfiguracionForjaAdminController::class, 'actualizar']);
         Route::get('/cartas-usuario', [\App\Http\Controllers\Api\V1\Admin\CartaUsuarioAdminController::class, 'index']);
         Route::post('/cartas-usuario', [\App\Http\Controllers\Api\V1\Admin\CartaUsuarioAdminController::class, 'store']);
         Route::post('/ligas/{liga}/repartir-inicial', [\App\Http\Controllers\Api\V1\Admin\CartaRepartoInicialAdminController::class, 'repartir']);

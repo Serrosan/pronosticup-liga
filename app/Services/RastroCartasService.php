@@ -85,7 +85,7 @@ class RastroCartasService
         if ($carta->jugada_en) {
             $pasos[] = $this->pasoJugada($carta, $forma, $nombre);
             $pasos[] = $this->pasoResultado($carta, $forma);
-        } elseif ($carta->estado === 'descartada') {
+        } elseif (in_array($carta->estado, ['descartada', 'fundida'], true)) {
             $pasos[] = $this->paso('La descartó', $carta->updated_at, 'La tiró de su mano sin jugarla.');
         } elseif ($carta->estado === 'retirada_manual') {
             $pasos[] = $this->paso('Retirada desde el admin', $carta->updated_at);

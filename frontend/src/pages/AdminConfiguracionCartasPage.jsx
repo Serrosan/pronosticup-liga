@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import client from '../api/client'
 import SelectTema from '../components/SelectTema'
 import { useToast } from '../context/ToastContext'
+import ConfiguracionForjaAdmin from '../components/ConfiguracionForjaAdmin'
 
 const RAREZAS = ['Comun', 'PocoComun', 'Rara', 'Legendaria']
 const ETIQUETA_RAREZA = { Comun: 'Común', PocoComun: 'Poco común', Rara: 'Rara', Legendaria: 'Legendaria' }
@@ -202,6 +203,7 @@ function AdminConfiguracionCartasPage() {
         </div>
       )}
 
+      {configuracion && <ConfiguracionForjaAdmin idLiga={idLigaSeleccionada} />}
       {configuracion && <RepartoInicial idLiga={idLigaSeleccionada} />}
     </div>
   )

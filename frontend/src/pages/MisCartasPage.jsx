@@ -12,6 +12,7 @@ import useTitulo from '../hooks/useTitulo'
 import { useToast } from '../context/ToastContext'
 import ReproductorAudio from '../components/ReproductorAudio'
 import GrabadorAudioFalta from '../components/GrabadorAudioFalta'
+import ForjaPanel from '../components/ForjaPanel'
 
 const CLAVE_GUIA_VISTA = 'pronosticup_guia_cartas_vista'
 const CLAVE_ORDEN_MANO = 'pronosticup_orden_mano_cartas'
@@ -352,7 +353,8 @@ function GuiaCartas({ tope }) {
     { icono: '🎁', titulo: 'Cómo llegan', texto: 'Cuando se cierra cada jornada se reparten cartas nuevas, y los 3 primeros de esa jornada reciben una extra. Llegan en sobres cerrados: ábrelos desde aquí.' },
     { icono: '⚡', titulo: 'Jugadas', texto: 'Las juegas sobre ti mismo, para la próxima jornada y antes de que empiece. Algunas piden elegir un partido (acuérdate de pronosticarlo: si no, la carta no cuenta); otras se aplican solas a toda la jornada. Se resuelven cuando la jornada se cierra.' },
     { icono: '🎯', titulo: 'Faltas', texto: 'Se las juegas a un rival y afectan a la jornada siguiente. Solo puedes jugar 1 Falta por jornada, y no puedes repetir rival dos semanas seguidas.' },
-    { icono: '✋', titulo: 'Tu mano', texto: `Puedes guardar hasta ${tope} cartas. Si te pasas, no podrás jugar hasta descartar. Una carta jugada o descartada no se puede recuperar.` },
+    { icono: '✋', titulo: 'Tu mano', texto: `Puedes guardar hasta ${tope} cartas. Si te pasas, no podrás jugar hasta fundir alguna. Una carta jugada o fundida no se puede recuperar.` },
+    { icono: '🔨', titulo: 'La Forja', texto: 'Funde las cartas que no quieras y ganarás puntos según su rareza. Con los puntos, compra en la Forja una tirada con una rareza mínima asegurada.' },
   ]
 
   return (
@@ -495,14 +497,15 @@ function MisCartasPage() {
     staleTime: 0,
   })
 
-  const descartar = useMutation({
-    mutationFn: (id) => client.post(`/api/v1/mis-cartas/${id}/descartar`),
-    onSuccess: () => {
-      toast.exito('Carta descartada.')
+  const fundir = useMutation({
+    mutationFn: (id) => client.post(`/api/v1/mis-cartas/${id}/fundir`),
+    onSuccess: (respuesta) => {
+      toast.exito(respuesta.data.message)
       setPanel(null)
       queryClient.invalidateQueries({ queryKey: ['mis-cartas'] })
+      queryClient.invalidateQueries({ queryKey: ['forja'] })
     },
-    onError: (err) => toast.error(err.response?.data?.message ?? 'No se pudo descartar.'),
+    onError: (err) => toast.error(err.response?.data?.message ?? 'No se pudo fundir.'),
   })
 
   const jugar = useMutation({
@@ -631,7 +634,7 @@ function MisCartasPage() {
         {sobreTope && (
           <div className="bg-red-500/10 border-t border-red-500/20 px-4 py-2.5">
             <p className="font-body text-xs text-red-500 font-semibold">
-              ⚠️ Tienes más cartas de las que caben en tu mano — descarta alguna para poder volver a jugar cartas nuevas.
+              ⚠️ Tienes más cartas de las que caben en tu mano — funde alguna (o júgala) para poder volver a jugar cartas nuevas.
             </p>
           </div>
         )}
@@ -648,6 +651,9 @@ function MisCartasPage() {
           </Pestana>
           <Pestana activa={pestana === 'historial'} onClick={() => setPestana('historial')}>
             Historial
+          </Pestana>
+          <Pestana activa={pestana === 'forja'} onClick={() => setPestana('forja')}>
+            🔨 Forja
           </Pestana>
         </div>
 
@@ -688,7 +694,7 @@ function MisCartasPage() {
                     // Las Jugadas no se pueden jugar con la jornada ya empezada; las Faltas sí (afectan a la siguiente)
                     const noDisponible = sobreTope || cargandoJornada || sinJornada || (esJugada && jornadaEmpezada)
                     const sinPartidos = esJugada && carta.requiere_partido && partidosDisponibles.length === 0
-                    const titulo = sobreTope ? 'Descarta alguna carta primero para poder jugar' : undefined
+                    const titulo = sobreTope ? 'Funde alguna carta primero para poder jugar' : undefined
 
                     return (
                       <div key={carta.id} className="flex flex-col items-center gap-2">
@@ -735,11 +741,12 @@ function MisCartasPage() {
                             </button>
                           )}
                           <button
-                            onClick={() => abrir('confirmar-descartar', carta.id)}
-                            disabled={descartar.isPending}
+                            onClick={() => abrir('confirmar-fundir', carta.id)}
+                            disabled={fundir.isPending}
                             className="font-body text-xs text-borde hover:text-red-500 underline"
+                            title="Fundir en la Forja: la carta desaparece y ganas puntos"
                           >
-                            Descartar
+                            🔥 Fundir (+{carta.valor_forja})
                           </button>
                         </div>
 
@@ -787,16 +794,17 @@ function MisCartasPage() {
                             cargando={jugarFalta.isPending}
                           />
                         )}
-                        {panelAbierto('confirmar-descartar', carta.id) && (
+                        {panelAbierto('confirmar-fundir', carta.id) && (
                           <ConfirmacionInline
-                            icono="🗑️"
-                            titulo="Descartar carta"
-                            texto="¿Descartar esta carta? Se pierde y no se puede recuperar."
-                            textoBoton="Sí, descartar"
-                            peligro
-                            onConfirmar={() => descartar.mutate(carta.id)}
+                            icono="🔥"
+                            titulo="Fundir carta"
+                            texto={`¿Fundir «${carta.tipo_carta.nombre}»? Ganas ${carta.valor_forja} punto(s) de Forja y la carta desaparece. No se puede deshacer.`}
+                            textoBoton={`Sí, fundir (+${carta.valor_forja})`}
+                            peligro={['Rara', 'Legendaria'].includes(carta.tipo_carta.rareza)}
+                            rareza={carta.tipo_carta.rareza}
+                            onConfirmar={() => fundir.mutate(carta.id)}
                             onCancelar={cerrar}
-                            cargando={descartar.isPending}
+                            cargando={fundir.isPending}
                           />
                         )}
                       </div>
@@ -827,6 +835,8 @@ function MisCartasPage() {
               </div>
             )
           )}
+
+          {pestana === 'forja' && <ForjaPanel />}
 
           {pestana === 'historial' && (
             errorHistorial ? (

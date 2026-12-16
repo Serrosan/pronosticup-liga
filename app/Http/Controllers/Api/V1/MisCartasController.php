@@ -47,9 +47,10 @@ class MisCartasController extends Controller
             ->with('tipoCarta.categoria')
             ->orderByDesc('revelada_en')
             ->get()
-            ->map(function ($c) {
+            ->map(function ($c) use ($liga) {
                 $datos = $c->toArray();
                 $datos['requiere_partido'] = $this->motor->requiereEleccionDePartido($c->tipoCarta->codigo_efecto);
+                $datos['valor_forja'] = app(\App\Services\ForjaService::class)->valorDe($liga, $c->tipoCarta);
                 return $datos;
             });
 

@@ -9,7 +9,7 @@ import SelectTema from '../components/SelectTema'
 
 const RAREZAS = [['Comun', 'Común'], ['PocoComun', 'Poco común'], ['Rara', 'Rara'], ['Legendaria', 'Legendaria']]
 const NOMBRE_RAREZA = Object.fromEntries(RAREZAS)
-const ORIGENES = { reparto_semanal: 'Reparto semanal', bonus_top3: 'Bonus Top 3', manual: 'Manual / inicial', compensacion: 'Compensación', codigo: 'Códigos' }
+const ORIGENES = { reparto_semanal: 'Reparto semanal', bonus_top3: 'Bonus Top 3', manual: 'Manual / inicial', compensacion: 'Compensación', codigo: 'Códigos', forja: 'Forja', mercado: 'Mercado' }
 
 const COLUMNAS = [
   ['nombre', 'Carta'], ['salidas', 'Salen'], ['en_mano', 'En mano'], ['jugadas', 'Jugadas'], ['uso', '% uso'],

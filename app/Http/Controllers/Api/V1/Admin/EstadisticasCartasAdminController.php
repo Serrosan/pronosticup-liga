@@ -38,7 +38,7 @@ class EstadisticasCartasAdminController extends Controller
                 sum(c.estado = 'jugada') as jugada,
                 sum(c.estado = 'resuelta_cumplida') as cumplida,
                 sum(c.estado = 'resuelta_no_cumplida') as no_cumplida,
-                sum(c.estado = 'descartada') as descartada,
+                sum(c.estado in ('descartada', 'fundida')) as descartada,
                 sum(c.estado like 'retirada%') as retirada,
                 sum(case when c.estado in ('resuelta_cumplida','resuelta_no_cumplida') then coalesce(c.puntos_generados, 0) else 0 end) as puntos")
             ->groupBy('t.id', 't.nombre', 't.rareza', 't.codigo_efecto', 't.activa', 'k.nombre')
@@ -109,7 +109,7 @@ class EstadisticasCartasAdminController extends Controller
                 'salidas' => (int) $estados->sum(),
                 'en_mano' => (int) ($estados['en_mano'] ?? 0),
                 'jugadas' => (int) (($estados['jugada'] ?? 0) + ($estados['resuelta_cumplida'] ?? 0) + ($estados['resuelta_no_cumplida'] ?? 0)),
-                'descartadas' => (int) ($estados['descartada'] ?? 0),
+                'descartadas' => (int) ($estados['descartada'] ?? 0) + (int) ($estados['fundida'] ?? 0),
                 'puntos' => (int) $porTipo->sum('puntos'),
                 'jornadas' => $porJornada->count(),
             ],

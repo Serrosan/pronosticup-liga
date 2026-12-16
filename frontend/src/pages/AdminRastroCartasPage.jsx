@@ -17,6 +17,7 @@ function estadoDe(carta) {
       return { icono: '✓', texto: carta.puntos ? `Cumplida ${carta.puntos > 0 ? '+' : ''}${carta.puntos}` : 'Cumplida', clase: 'text-acento' }
     case 'resuelta_no_cumplida': return { icono: '✗', texto: 'Sin efecto', clase: 'text-red-400' }
     case 'descartada': return { icono: '–', texto: 'Descartada', clase: 'text-borde' }
+    case 'fundida': return { icono: '🔥', texto: 'Fundida en la Forja', clase: 'text-borde' }
     default: return { icono: '–', texto: carta.estado.replaceAll('_', ' '), clase: 'text-borde' }
   }
 }

@@ -145,6 +145,19 @@ Agrupadas como en el menú del admin (acordeón por grupos).
 - **Crear códigos / Historial de canjes**: códigos que dan una tirada aleatoria o una carta
   concreta. Un uso por persona, garantizado en la base de datos.
 
+### La Forja y el Mercado
+
+- **Configuración de cartas → 🔨 La Forja**: puntos por rareza al fundir, precio de las 3 tiradas
+  y si se avisa en novedades de una Legendaria. Al lado de cada precio sale lo que vale de media lo
+  que da: si un precio rompe la regla de oro, no deja guardar y dice el mínimo.
+- **Configuración de cartas → 🛒 El Mercado**: activo o no, precios, % de Legendaria en el 3.er hueco,
+  compras máximas, días y hora de renovación, aviso de Legendaria y **🔄 Renovar ahora** (avisa a
+  todos los jugadores de la liga: úsalo cuando toque anunciarlo). Debajo, el mercado actual.
+- **Tipos de carta → 🔥 Valor especial al fundir**: para que una carta concreta valga más o menos
+  que su rareza. Vacío = el de su rareza.
+- Si un lunes o jueves no sale el mercado: `php artisan schedule:list | grep mercado` en el
+  contenedor, y a mano `php artisan cartas:renovar-mercado --liga=5 --forzar`.
+
 ### Datos maestros
 - **Equipos, Jugadores, Entrenadores, Árbitros, Estadios, Trofeos**: fichas.
 - **Calidad de datos**: jugadores sin dorsal, sin foto, sin nombre de camiseta, fechas que

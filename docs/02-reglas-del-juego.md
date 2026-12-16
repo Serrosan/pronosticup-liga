@@ -72,8 +72,8 @@ retroactivas**.
   ti mismo).
 - Cuatro rarezas: Común, Poco común, Rara y Legendaria. Probabilidades por defecto
   65 / 25 / 8 / 2 (`ProbabilidadesPorDefecto`).
-- **Tope de mano** por liga (10 en BasiLiga). Nunca se descarta nada automáticamente: si te
-  pasas, no puedes **jugar** hasta descartar, aunque sí recibir.
+- **Tope de mano** por liga (15 en BasiLiga). Nunca se quita nada automáticamente: si te
+  pasas, no puedes **jugar** hasta fundir (o jugar) alguna, aunque sí recibir.
 - **Reparto semanal** tras cerrar y calcular goleadores: una Jugada y una Falta por jugador
   más el bonus para el Top 3 de la jornada.
 - Límites por jornada: **2 Jugadas** y **1 Falta**, Escudo incluido.
@@ -111,6 +111,35 @@ estaban en mano.
 | Crack (2 exactos cualesquiera) | +4 | **+6** |
 | Todo queda en casa / Visita obligada | 2 / 3 / (4) / 5 | **3 / 4 / 5 / 6** (Común → Legendaria) |
 | Todo queda en casa Rara | — | **Nueva** (`FAL-RAR-CASA`, 5 victorias locales) |
+
+## La Forja y el Mercado
+
+Desde diciembre de 2026. Todo es **parametrizable por liga** en Admin → Configuración de cartas
+(bloques «🔨 La Forja» y «🛒 El Mercado»); los números de aquí son los de partida.
+
+- **Fundir** sustituye a descartar. Una carta abierta de tu mano se funde y da **puntos de Forja**
+  según su rareza: Común 1, Poco común 2, Rara 4, Legendaria 8. Una carta concreta puede tener un
+  **valor especial** (Admin → Tipos de carta → «🔥 Valor especial al fundir»). La carta queda con
+  estado `fundida`.
+- **Una barra por jugador, liga y temporada** (`forja_saldos`); con la temporada nueva, de cero.
+  Cada punto que entra o sale queda en `forja_movimientos` (fundir / tirada / mercado).
+- **Tiradas de la Forja** con rareza mínima asegurada: Poco común o mejor (4), Rara o mejor (6),
+  Legendaria asegurada (10). La rareza sale con los % de la liga quitando las de debajo y
+  repartiendo el resto; la categoría, al azar. Llega como **sobre** (origen `forja`).
+- **El Mercado**: 3 cartas con precio, las mismas para toda la liga; cada uno compra en el suyo
+  (comprar no agota nada a los demás). Hueco 1 Poco común (5), hueco 2 Rara (8), hueco 3 Rara o,
+  el 25 % de las veces, Legendaria (13). Salen más las cartas que **menos han salido** en la liga,
+  y siempre hay al menos una Jugada y una Falta. Como mucho **2 compras por mercado**. La carta
+  llega **abierta** (origen `mercado`).
+- **Renovación**: `cartas:renovar-mercado` corre cada hora y abre uno nuevo si hoy es uno de los
+  días de la liga (lunes y jueves) y ya es su hora (10:00), una sola vez al día. Avisa a todos
+  (campana y móvil, categoría «🃏 Cartas nuevas»). El admin puede renovarlo a mano.
+- **Regla de oro**: comprar siempre cuesta más de lo que da fundir lo que te llevas. El admin no deja
+  guardar precios que la rompan (en la Forja, contra el valor medio de lo que sale; en el Mercado,
+  contra el valor de fundir esa rareza; y una carta con valor especial nunca sale por debajo de él + 1).
+- **Necesitas sitio en la mano** para tirar o comprar (los sobres sin abrir cuentan).
+- Fundir, tirar y comprar **no se deshacen**. Una Legendaria conseguida así sale en las novedades de
+  la liga, sin decir cuál (se puede apagar).
 
 ## Faltas
 

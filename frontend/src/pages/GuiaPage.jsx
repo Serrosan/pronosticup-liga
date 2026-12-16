@@ -149,8 +149,41 @@ function GuiaPage() {
           </p>
           <p className="font-body text-xs text-borde">
             <strong>Límites:</strong> como mucho 1 Falta (el Escudo cuenta como Falta) y 2 Jugadas por jornada, y tu mano de
-            cartas tiene un tope — descarta las que no te interesen para dejar sitio a las nuevas. Si te han jugado una
+            cartas tiene un tope — funde en la Forja las que no te interesen para dejar sitio a las nuevas. Si te han jugado una
             Expulsión, esa jornada no podrás jugar las cartas que bloquee.
+          </p>
+        </div>
+      </Seccion>
+
+      <Seccion icono="🔨" titulo="La Forja y el Mercado">
+        <p className="font-body text-sm text-texto">
+          Las cartas que no te sirven no se tiran: se <strong>funden</strong>. Cada carta fundida te da <strong>puntos de Forja</strong>,
+          y con esos puntos puedes conseguir otras cartas. Todo está en <strong>Mis Cartas</strong>.
+        </p>
+
+        <p className="font-body text-xs uppercase tracking-widest text-borde mt-2">🔥 Fundir</p>
+        <Paso numero="1">En la pestaña <strong>Mano</strong>, pulsa <strong>🔥 Fundir</strong> debajo de la carta. El botón te dice cuántos puntos da.</Paso>
+        <Paso numero="2">Común 1 punto, Poco Común 2, Rara 4 y Legendaria 8 (alguna carta concreta puede valer distinto).</Paso>
+
+        <p className="font-body text-xs uppercase tracking-widest text-borde mt-2">🔨 La Forja: tiradas con rareza asegurada</p>
+        <EjemploCarta rareza="4 puntos">Un sobre con una carta <strong>Poco Común o mejor</strong>.</EjemploCarta>
+        <EjemploCarta rareza="6 puntos">Un sobre con una carta <strong>Rara o mejor</strong>.</EjemploCarta>
+        <EjemploCarta rareza="10 puntos">Un sobre con una <strong>Legendaria</strong> asegurada.</EjemploCarta>
+        <p className="font-body text-sm text-texto">La pestaña <strong>🔨 Forja</strong> te enseña tus puntos y la probabilidad de cada rareza en cada tirada.</p>
+
+        <p className="font-body text-xs uppercase tracking-widest text-borde mt-2">🛒 El Mercado</p>
+        <Paso numero="1">Los <strong>lunes y jueves a las 10:00</strong> salen 3 cartas con precio: una Poco Común (5 puntos), una Rara (8) y una tercera que es Rara o, a veces, Legendaria (13). Te llega un aviso.</Paso>
+        <Paso numero="2">Son las mismas para toda la liga, pero cada uno compra en su propio mercado: si otro compra una, a ti no se te agota.</Paso>
+        <Paso numero="3">Puedes comprar <strong>como mucho 2</strong> de cada mercado. La carta llega ya abierta a tu mano.</Paso>
+
+        <div className="bg-borde/5 rounded-lg px-4 py-3 mt-1 flex flex-col gap-1.5">
+          <p className="font-body text-xs text-borde">
+            <strong>Importante:</strong> comprar siempre cuesta más de lo que da fundir, así que no se puede fundir y comprar en bucle.
+            Fundir y comprar no se puede deshacer, y para conseguir una carta necesitas sitio en la mano: juega o funde antes.
+          </p>
+          <p className="font-body text-xs text-borde">
+            Si alguien saca una Legendaria en la Forja o la compra en el Mercado, sale en las novedades de la liga (sin decir cuál).
+            Los puntos son de la temporada: con la temporada nueva, se empieza de cero.
           </p>
         </div>
       </Seccion>

@@ -13,7 +13,7 @@ const ORIGENES = { reparto_semanal: 'Reparto semanal', bonus_top3: 'Bonus Top 3'
 
 const COLUMNAS = [
   ['nombre', 'Carta'], ['salidas', 'Salen'], ['en_mano', 'En mano'], ['jugadas', 'Jugadas'], ['uso', '% uso'],
-  ['cumplidas', 'Cumplidas'], ['acierto', '% cumple'], ['puntos', 'Puntos'], ['puntos_media', 'Pts/carta'], ['descartadas', 'Descart.'],
+  ['cumplidas', 'Cumplidas'], ['acierto', '% cumple'], ['puntos', 'Puntos'], ['puntos_media', 'Pts/carta'], ['descartadas', 'Desc./fund.'],
 ]
 
 function Cifra({ valor, etiqueta }) {
@@ -30,7 +30,7 @@ function avisos(t) {
   const lista = []
   if (t.salidas >= 5 && (t.uso ?? 0) < 20) lista.push('🪦 casi nunca se juega')
   if ((t.cumplidas + t.no_cumplidas) >= 3 && (t.acierto ?? 0) < 25 && t.categoria === 'Jugadas') lista.push('🎯 rara vez se cumple')
-  if (t.descartadas >= 2 && t.descartadas >= t.jugadas) lista.push('🗑️ se descarta más que se juega')
+  if (t.descartadas >= 2 && t.descartadas >= t.jugadas) lista.push('🗑️ se descarta o funde más que se juega')
   if (!t.activa) lista.push('⛔ retirada')
   return lista
 }
@@ -86,7 +86,7 @@ export default function AdminEstadisticasCartasPage() {
         <Cifra valor={r.salidas} etiqueta="cartas repartidas" />
         <Cifra valor={r.en_mano} etiqueta="en las manos ahora" />
         <Cifra valor={r.jugadas} etiqueta="jugadas" />
-        <Cifra valor={r.descartadas} etiqueta="descartadas" />
+        <Cifra valor={r.descartadas} etiqueta="descartadas o fundidas" />
         <Cifra valor={r.puntos} etiqueta="puntos movidos" />
         <Cifra valor={r.jornadas} etiqueta="jornadas con cartas" />
       </div>

@@ -5,6 +5,13 @@ Las más recientes, arriba.
 
 | Fecha | Decisión | Por qué |
 |---|---|---|
+| 2026-12-16 | **Forja y Mercado**: fundir sustituye a descartar; puntos por rareza (1/2/4/8); tiradas con rareza asegurada (4/6/10); Mercado de 3 cartas (5/8/13) los lunes y jueves a las 10:00, máx. 2 compras | Que las cartas sobrantes sirvan para algo y se pueda ir a por cartas que no suelen salir, sin regalarlas |
+| 2026-12-16 | **Regla de oro**: comprar siempre cuesta más de lo que da fundir; el admin no deja guardar precios que la rompan | Si no, se podría fundir y comprar en bucle y romper la economía |
+| 2026-12-16 | Mercado **individual con las mismas cartas para todos** | Sin peleas por quién compra primero |
+| 2026-12-16 | Sin límite de puntos acumulados; los puntos son **por temporada**; nada se deshace | El precio ya hace de freno; temporada nueva, barra nueva |
+| 2026-12-16 | Legendaria sacada en la Forja o comprada en el Mercado: **sale en las novedades** de la liga, sin decir cuál | Da juego sin enseñar la mano |
+| 2026-12-01 | **Partidos adelantados** (p. ej. por la Supercopa): en la liga con cartas se pueden pronosticar en cuanto se conoce la nueva fecha, aunque su jornada siga cerrada; cada uno se cierra al empezar. Las cartas jugadas después no cuentan sobre un adelantado ya empezado | Lo justo: nadie pronostica sabiendo el resultado y nadie se queda sin poder pronosticarlo |
+| 2026-12-01 | En la liga sin cartas (Liga Familia) se puede pronosticar con antelación cualquier jornada | Allí no hay cartas que dependan de la jornada anterior; se deja así |
 | 2026-11-08 | Aviso de partido atascado a las **6 h** (antes 3 h), diciendo cuándo se sincronizó por última vez; las respuestas con error de football-data se apuntan en el registro | football-data tarda a menudo más de 3 h en dar un partido por terminado: avisaba cada fin de semana de partidos que se arreglaban solos |
 | 2026-11 | **Primer balance de cartas** aplicado a todas, también a las que ya estaban en mano | Más fácil y más justo que distinguir antiguas y nuevas |
 | 2026-11 | **Silbato y Amigo invisible retirados**; cada una en mano se compensó con una tirada normal (sobre) | No se quiso cambiarles el efecto, y cualquier Falta ya admite mensaje o audio |
@@ -33,7 +40,7 @@ Las más recientes, arriba.
 | 2026-10-05 | Las cartas **no son retroactivas** (BasiLiga desde la jornada 8) | Las jornadas anteriores están bien cerradas y repartidas |
 | 2026-10-02 | Escudo: al chocar con una Falta **se pierden las dos cartas** | Antes el atacante conservaba la suya y podía repetir sin coste |
 | 2026-10-02 | Límite de **2 Jugadas** y **1 Falta** por jornada | Equilibrio |
-| 2026-10-02 | Con la mano llena no se descarta nada automáticamente: no deja jugar hasta descartar | La decisión es del jugador |
+| 2026-10-02 | Con la mano llena no se quita nada automáticamente: no deja jugar hasta descartar (desde 2026-12: fundir) | La decisión es del jugador |
 | — | El historial de puntos **nunca se falsea** (Pleno Garantizado guarda el tipo real + `nota_carta`) | Que siempre se pueda explicar un punto |
 | — | El **color nunca es la única señal** en la interfaz | Accesibilidad (cuesta distinguir colores) |
 | — | Goles en propia puerta: cuentan para el marcador, **no** para el goleador | Regla del juego |

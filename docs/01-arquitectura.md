@@ -136,6 +136,7 @@ Tareas con su última ejecución.
 | Tarea | Cuándo |
 |---|---|
 | Sincronizar partidos (football-data) | Cada 2 min |
+| Renovar el Mercado de cartas (`cartas:renovar-mercado`) | Cada hora; abre uno nuevo solo en los días y a la hora de cada liga |
 | Avisar pendientes (`liga:avisar-pendientes`: recordatorios de pronósticos y de goleadores 24/6/2 h antes, cartas sin jugar y "jornada abierta") | Cada 30 min |
 | Actualizar horarios próximos | 08:00 |
 | `avisos:enviar-programados` (avisos del admin) | Cada minuto |
@@ -193,6 +194,8 @@ Sistema → Tareas.
 | `cierres_jornada` | Estado del cierre por liga y jornada |
 | `configuracion_puntos` | Reglas de puntos por liga |
 | `categorias_carta`, `tipos_carta`, `cartas_usuario` | Catálogo de cartas y la mano/historial de cada uno |
+| `configuracion_forja_liga`, `forja_saldos`, `forja_movimientos` | La Forja: parámetros por liga, barra de puntos por jugador/liga/temporada y cada movimiento |
+| `configuracion_mercado_liga`, `mercados`, `mercado_ofertas`, `mercado_compras` | El Mercado: parámetros, cada tanda de 3 cartas y quién compró qué |
 | `configuracion_cartas_liga`, `rarezas_probabilidad_liga`, `bonus_top3_probabilidad_liga` | Reparto de cartas por liga |
 | `codigos_canje`, `canjes_codigo` | Códigos de canje y quién los usó |
 | `notifications`, `push_suscripciones`, `avisos_programados` | Avisos |

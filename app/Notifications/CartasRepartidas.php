@@ -40,7 +40,7 @@ class CartasRepartidas extends Notification
         }
 
         if ($this->sobreElTope) {
-            $mensaje .= ' Ojo: superas el tope de tu mano, tendrás que descartar alguna para poder jugar.';
+            $mensaje .= ' Ojo: superas el tope de tu mano, tendrás que fundir o jugar alguna para poder jugar.';
         }
 
         return [

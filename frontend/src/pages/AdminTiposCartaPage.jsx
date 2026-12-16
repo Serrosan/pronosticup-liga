@@ -4,6 +4,7 @@ import client from '../api/client'
 import AdminResourceTable from '../components/AdminResourceTable'
 import CartaJuego from '../components/CartaJuego'
 import RetirarCartaAdmin from '../components/RetirarCartaAdmin'
+import ValoresForjaAdmin from '../components/ValoresForjaAdmin'
 
 const COLUMNAS = [
   { key: 'nombre', label: 'Nombre' },
@@ -104,6 +105,7 @@ function AdminTiposCartaPage() {
     <div>
       <VistaPrevia tipos={tipos} />
       <RetirarCartaAdmin tipos={tipos} />
+      <ValoresForjaAdmin tipos={tipos} />
       <AdminResourceTable resource="tipos-carta" title="Tipos de Carta" columns={COLUMNAS} fields={campos} />
     </div>
   )

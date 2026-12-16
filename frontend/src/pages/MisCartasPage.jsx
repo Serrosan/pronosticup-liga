@@ -13,6 +13,7 @@ import { useToast } from '../context/ToastContext'
 import ReproductorAudio from '../components/ReproductorAudio'
 import GrabadorAudioFalta from '../components/GrabadorAudioFalta'
 import ForjaPanel from '../components/ForjaPanel'
+import MercadoPanel from '../components/MercadoPanel'
 
 const CLAVE_GUIA_VISTA = 'pronosticup_guia_cartas_vista'
 const CLAVE_ORDEN_MANO = 'pronosticup_orden_mano_cartas'
@@ -355,6 +356,7 @@ function GuiaCartas({ tope }) {
     { icono: '🎯', titulo: 'Faltas', texto: 'Se las juegas a un rival y afectan a la jornada siguiente. Solo puedes jugar 1 Falta por jornada, y no puedes repetir rival dos semanas seguidas.' },
     { icono: '✋', titulo: 'Tu mano', texto: `Puedes guardar hasta ${tope} cartas. Si te pasas, no podrás jugar hasta fundir alguna. Una carta jugada o fundida no se puede recuperar.` },
     { icono: '🔨', titulo: 'La Forja', texto: 'Funde las cartas que no quieras y ganarás puntos según su rareza. Con los puntos, compra en la Forja una tirada con una rareza mínima asegurada.' },
+    { icono: '🛒', titulo: 'El Mercado', texto: 'Cada pocos días salen 3 cartas con precio, las mismas para todos. Se pagan con los puntos de la Forja y cada uno compra en su propio mercado: comprar no se la quita a nadie.' },
   ]
 
   return (
@@ -417,7 +419,7 @@ function MisCartasPage() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const location = useLocation()
-  const [pestana, setPestana] = useState(() => location.state?.pestana ?? 'mano')
+  const [pestana, setPestana] = useState(() => location.state?.pestana ?? new URLSearchParams(location.search).get('pestana') ?? 'mano')
   // Un solo panel abierto a la vez en toda la página: { tipo, idCarta }
   const [panel, setPanel] = useState(null)
   const [cartaAbriendose, setCartaAbriendose] = useState(null)
@@ -655,6 +657,9 @@ function MisCartasPage() {
           <Pestana activa={pestana === 'forja'} onClick={() => setPestana('forja')}>
             🔨 Forja
           </Pestana>
+          <Pestana activa={pestana === 'mercado'} onClick={() => setPestana('mercado')}>
+            🛒 Mercado
+          </Pestana>
         </div>
 
         <div className="p-5">
@@ -837,6 +842,8 @@ function MisCartasPage() {
           )}
 
           {pestana === 'forja' && <ForjaPanel />}
+
+          {pestana === 'mercado' && <MercadoPanel />}
 
           {pestana === 'historial' && (
             errorHistorial ? (

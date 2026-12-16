@@ -25,6 +25,9 @@ foreach (TareasAdmin::PROGRAMADAS as $tarea) {
 // Avisos del admin programados para más tarde (Admin → Enviar aviso).
 Schedule::command('avisos:enviar-programados')->everyMinute()->withoutOverlapping(5);
 
+// Mercado de cartas: cada hora mira si a alguna liga le toca renovarlo (sus días, a su hora).
+Schedule::command('cartas:renovar-mercado')->hourly()->withoutOverlapping(10);
+
 Schedule::command('queue:work --stop-when-empty --max-time=50')
     ->everyMinute()
     ->withoutOverlapping(5)

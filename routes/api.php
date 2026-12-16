@@ -99,6 +99,8 @@ Route::prefix('v1')->group(function () {
     Route::post('/mis-cartas/{cartaUsuario}/fundir', [\App\Http\Controllers\Api\V1\ForjaController::class, 'fundir']);
     Route::get('/forja', [\App\Http\Controllers\Api\V1\ForjaController::class, 'estado']);
     Route::post('/forja/tirada', [\App\Http\Controllers\Api\V1\ForjaController::class, 'tirada']);
+    Route::get('/mercado', [\App\Http\Controllers\Api\V1\MercadoController::class, 'estado']);
+    Route::post('/mercado/ofertas/{oferta}/comprar', [\App\Http\Controllers\Api\V1\MercadoController::class, 'comprar'])->whereNumber('oferta');
     Route::post('/mis-cartas/{cartaUsuario}/jugar', [\App\Http\Controllers\Api\V1\MisCartasController::class, 'jugar']);
     Route::post('/mis-cartas/{cartaUsuario}/jugar-falta', [\App\Http\Controllers\Api\V1\MisCartasController::class, 'jugarFalta']);
     Route::get('/liga-activa/miembros', [\App\Http\Controllers\Api\V1\LigaPersonalizacionController::class, 'miembros']);
@@ -109,6 +111,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/cartas-usuario/tirada', [\App\Http\Controllers\Api\V1\Admin\TiradaCartasAdminController::class, 'tirada']);
         Route::get('/tipos-carta/{tipoCarta}/retirada', [\App\Http\Controllers\Api\V1\Admin\TiradaCartasAdminController::class, 'previaRetirada'])->whereNumber('tipoCarta');
         Route::post('/tipos-carta/{tipoCarta}/retirar', [\App\Http\Controllers\Api\V1\Admin\TiradaCartasAdminController::class, 'retirar'])->whereNumber('tipoCarta');
+        Route::put('/tipos-carta/{tipoCarta}/valor-forja', [\App\Http\Controllers\Api\V1\Admin\ConfiguracionMercadoAdminController::class, 'valorForja'])->whereNumber('tipoCarta');
         Route::get('/actualizaciones', [\App\Http\Controllers\Api\V1\Admin\ActualizacionesAdminController::class, 'index']);
         Route::post('/actualizaciones', [\App\Http\Controllers\Api\V1\Admin\ActualizacionesAdminController::class, 'store']);
         Route::put('/actualizaciones/{actualizacion}', [\App\Http\Controllers\Api\V1\Admin\ActualizacionesAdminController::class, 'update']);
@@ -217,6 +220,9 @@ Route::prefix('v1')->group(function () {
         Route::put('/ligas/{liga}/configuracion-cartas', [\App\Http\Controllers\Api\V1\Admin\ConfiguracionCartasLigaAdminController::class, 'actualizar']);
         Route::get('/ligas/{liga}/configuracion-forja', [\App\Http\Controllers\Api\V1\Admin\ConfiguracionForjaAdminController::class, 'mostrar']);
         Route::put('/ligas/{liga}/configuracion-forja', [\App\Http\Controllers\Api\V1\Admin\ConfiguracionForjaAdminController::class, 'actualizar']);
+        Route::get('/ligas/{liga}/configuracion-mercado', [\App\Http\Controllers\Api\V1\Admin\ConfiguracionMercadoAdminController::class, 'mostrar']);
+        Route::put('/ligas/{liga}/configuracion-mercado', [\App\Http\Controllers\Api\V1\Admin\ConfiguracionMercadoAdminController::class, 'actualizar']);
+        Route::post('/ligas/{liga}/mercado/renovar', [\App\Http\Controllers\Api\V1\Admin\ConfiguracionMercadoAdminController::class, 'renovar']);
         Route::get('/cartas-usuario', [\App\Http\Controllers\Api\V1\Admin\CartaUsuarioAdminController::class, 'index']);
         Route::post('/cartas-usuario', [\App\Http\Controllers\Api\V1\Admin\CartaUsuarioAdminController::class, 'store']);
         Route::post('/ligas/{liga}/repartir-inicial', [\App\Http\Controllers\Api\V1\Admin\CartaRepartoInicialAdminController::class, 'repartir']);

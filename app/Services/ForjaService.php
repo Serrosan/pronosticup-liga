@@ -225,7 +225,7 @@ class ForjaService
     }
 
     /** Novedad de la liga, sin decir qué carta: da pique sin revelar la mano. */
-    public function avisarLegendaria(Liga $liga, User $usuario, string $donde): void
+    public function avisarLegendaria(Liga $liga, User $usuario, string $donde, string $emoji = '🔨'): void
     {
         $nombre = $usuario->nombre_visible ?? $usuario->name;
 
@@ -233,7 +233,7 @@ class ForjaService
             'id_liga' => $liga->id,
             'titulo' => "{$nombre} ha conseguido una carta Legendaria {$donde}",
             'enlace' => '/mis-cartas',
-            'emoji' => '🔨',
+            'emoji' => $emoji,
             'activa' => true,
         ]);
     }

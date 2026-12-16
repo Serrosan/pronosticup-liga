@@ -4,6 +4,7 @@ import client from '../api/client'
 import SelectTema from '../components/SelectTema'
 import { useToast } from '../context/ToastContext'
 import ConfiguracionForjaAdmin from '../components/ConfiguracionForjaAdmin'
+import ConfiguracionMercadoAdmin from '../components/ConfiguracionMercadoAdmin'
 
 const RAREZAS = ['Comun', 'PocoComun', 'Rara', 'Legendaria']
 const ETIQUETA_RAREZA = { Comun: 'Común', PocoComun: 'Poco común', Rara: 'Rara', Legendaria: 'Legendaria' }
@@ -204,6 +205,7 @@ function AdminConfiguracionCartasPage() {
       )}
 
       {configuracion && <ConfiguracionForjaAdmin idLiga={idLigaSeleccionada} />}
+      {configuracion && <ConfiguracionMercadoAdmin idLiga={idLigaSeleccionada} />}
       {configuracion && <RepartoInicial idLiga={idLigaSeleccionada} />}
     </div>
   )

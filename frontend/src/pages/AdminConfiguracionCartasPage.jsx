@@ -86,6 +86,8 @@ function AdminConfiguracionCartasPage() {
   const queryClient = useQueryClient()
   const [idLigaSeleccionada, setIdLigaSeleccionada] = useState('')
   const [topeMano, setTopeMano] = useState(8)
+  const [maxJugadas, setMaxJugadas] = useState(2)
+  const [maxFaltas, setMaxFaltas] = useState(1)
   const [categorias, setCategorias] = useState([])
   const [bonusTop3, setBonusTop3] = useState([])
 
@@ -103,6 +105,8 @@ function AdminConfiguracionCartasPage() {
   useEffect(() => {
     if (configuracion) {
       setTopeMano(configuracion.liga.tope_mano_cartas)
+      setMaxJugadas(configuracion.liga.max_jugadas_jornada ?? 2)
+      setMaxFaltas(configuracion.liga.max_faltas_jornada ?? 1)
       setCategorias(configuracion.categorias)
       setBonusTop3(configuracion.bonus_top3)
     }
@@ -111,6 +115,8 @@ function AdminConfiguracionCartasPage() {
   const guardar = useMutation({
     mutationFn: () => client.put(`/api/v1/admin/ligas/${idLigaSeleccionada}/configuracion-cartas`, {
       tope_mano_cartas: topeMano,
+      max_jugadas_jornada: maxJugadas,
+      max_faltas_jornada: maxFaltas,
       categorias: categorias.map((c) => ({
         id_categoria: c.id_categoria,
         cantidad_reparto_semanal: c.cantidad_reparto_semanal,
@@ -176,6 +182,25 @@ function AdminConfiguracionCartasPage() {
               onChange={(e) => setTopeMano(Number(e.target.value))}
               className="w-full font-body bg-borde/10 text-texto rounded border border-borde/40 px-3 py-2"
             />
+          </div>
+
+          <div className="mb-5 grid grid-cols-2 gap-3 max-w-sm">
+            <label className="font-body text-xs text-borde">
+              Jugadas por jornada
+              <input
+                type="number" min="1" max="5" value={maxJugadas}
+                onChange={(e) => setMaxJugadas(Number(e.target.value))}
+                className="w-full font-body bg-borde/10 text-texto rounded border border-borde/40 px-3 py-2 mt-1"
+              />
+            </label>
+            <label className="font-body text-xs text-borde">
+              Faltas por jornada
+              <input
+                type="number" min="1" max="3" value={maxFaltas}
+                onChange={(e) => setMaxFaltas(Number(e.target.value))}
+                className="w-full font-body bg-borde/10 text-texto rounded border border-borde/40 px-3 py-2 mt-1"
+              />
+            </label>
           </div>
 
           <p className="font-body text-xs uppercase tracking-widest text-borde mb-3">Reparto y probabilidades por categoría</p>

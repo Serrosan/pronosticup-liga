@@ -5,6 +5,7 @@ Las más recientes, arriba.
 
 | Fecha | Decisión | Por qué |
 |---|---|---|
+| 2026-12-17 | **3 Jugadas por jornada** (antes 2) y límites configurables por liga; las Faltas siguen en 1 | Con la Forja y el Mercado entran más cartas buenas en la mano: hay que poder usarlas. Más Faltas apilan requisitos sobre el mismo rival |
 | 2026-12-16 | **Forja y Mercado**: fundir sustituye a descartar; puntos por rareza (1/2/4/8); tiradas con rareza asegurada (4/6/10); Mercado de 3 cartas (5/8/13) los lunes y jueves a las 10:00, máx. 2 compras | Que las cartas sobrantes sirvan para algo y se pueda ir a por cartas que no suelen salir, sin regalarlas |
 | 2026-12-16 | **Regla de oro**: comprar siempre cuesta más de lo que da fundir; el admin no deja guardar precios que la rompan | Si no, se podría fundir y comprar en bucle y romper la economía |
 | 2026-12-16 | Mercado **individual con las mismas cartas para todos** | Sin peleas por quién compra primero |

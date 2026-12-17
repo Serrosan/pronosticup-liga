@@ -205,9 +205,9 @@ class AvisarPendientes extends Command
 
         foreach ($liga->usuarios as $usuario) {
             $manoJugadas = (int) ($jugadasEnMano[$usuario->id] ?? 0);
-            $huecos = max(0, \App\Http\Controllers\Api\V1\MisCartasController::LIMITE_JUGADAS_POR_JORNADA - (int) ($jugadasYa[$usuario->id] ?? 0));
+            $huecos = max(0, (int) ($liga->max_jugadas_jornada ?? \App\Http\Controllers\Api\V1\MisCartasController::LIMITE_JUGADAS_POR_JORNADA) - (int) ($jugadasYa[$usuario->id] ?? 0));
             $jugadasPosibles = min($huecos, $manoJugadas);
-            $faltaPosible = (int) ($faltasEnMano[$usuario->id] ?? 0) > 0 && (int) ($faltasYa[$usuario->id] ?? 0) === 0;
+            $faltaPosible = (int) ($faltasEnMano[$usuario->id] ?? 0) > 0 && (int) ($faltasYa[$usuario->id] ?? 0) < (int) ($liga->max_faltas_jornada ?? 1);
 
             if ($jugadasPosibles > 0 && $motor->estaExpulsadoDe($liga->id, $usuario->id, $jornada, 'Jugadas')) {
                 $jugadasPosibles = 0;

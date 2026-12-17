@@ -59,6 +59,8 @@ class ConfiguracionCartasLigaAdminController extends Controller
                     'id' => $liga->id,
                     'nombre' => $liga->nombre,
                     'tope_mano_cartas' => $liga->tope_mano_cartas ?? 8,
+                    'max_jugadas_jornada' => (int) ($liga->max_jugadas_jornada ?? 2),
+                    'max_faltas_jornada' => (int) ($liga->max_faltas_jornada ?? 1),
                 ],
                 'categorias' => $datos,
                 'bonus_top3' => $bonusTop3,
@@ -70,6 +72,8 @@ class ConfiguracionCartasLigaAdminController extends Controller
     {
         $validated = $request->validate([
             'tope_mano_cartas' => ['required', 'integer', 'min:1', 'max:50'],
+            'max_jugadas_jornada' => ['sometimes', 'integer', 'min:1', 'max:5'],
+            'max_faltas_jornada' => ['sometimes', 'integer', 'min:1', 'max:3'],
             'categorias' => ['required', 'array', 'min:1'],
             'categorias.*.id_categoria' => ['required', 'exists:categorias_carta,id'],
             'categorias.*.cantidad_reparto_semanal' => ['required', 'integer', 'min:0', 'max:10'],
@@ -105,7 +109,10 @@ class ConfiguracionCartasLigaAdminController extends Controller
             }
         }
 
-        $liga->update(['tope_mano_cartas' => $validated['tope_mano_cartas']]);
+        $liga->update(array_merge(
+            ['tope_mano_cartas' => $validated['tope_mano_cartas']],
+            array_intersect_key($validated, array_flip(['max_jugadas_jornada', 'max_faltas_jornada']))
+        ));
 
         foreach ($validated['categorias'] as $cat) {
             ConfiguracionCartasLiga::updateOrCreate(

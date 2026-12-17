@@ -148,7 +148,7 @@ function GuiaPage() {
             <strong> siguiente</strong> a la que estás jugando ahora.
           </p>
           <p className="font-body text-xs text-borde">
-            <strong>Límites:</strong> como mucho 1 Falta (el Escudo cuenta como Falta) y 2 Jugadas por jornada, y tu mano de
+            <strong>Límites:</strong> como mucho 3 Jugadas y 1 Falta (el Escudo cuenta como Falta) por jornada, y tu mano de
             cartas tiene un tope — funde en la Forja las que no te interesen para dejar sitio a las nuevas. Si te han jugado una
             Expulsión, esa jornada no podrás jugar las cartas que bloquee.
           </p>

@@ -12,7 +12,7 @@ class Liga extends Model
     protected $table = 'ligas';
 
     protected $fillable = [
-        'nombre', 'codigo_acceso', 'id_temporada', 'id_usuario_creador', 'logo_url', 'lema', 'tipo', 'tope_mano_cartas',
+        'nombre', 'codigo_acceso', 'id_temporada', 'id_usuario_creador', 'logo_url', 'lema', 'tipo', 'tope_mano_cartas', 'max_jugadas_jornada', 'max_faltas_jornada',
     ];
 
     public function temporada()

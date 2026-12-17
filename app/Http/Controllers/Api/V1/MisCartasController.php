@@ -96,6 +96,8 @@ class MisCartasController extends Controller
             'data' => [
                 'activo' => true,
                 'tope_mano_cartas' => $liga->tope_mano_cartas ?? 8,
+                'max_jugadas_jornada' => (int) ($liga->max_jugadas_jornada ?? self::LIMITE_JUGADAS_POR_JORNADA),
+                'max_faltas_jornada' => (int) ($liga->max_faltas_jornada ?? 1),
                 'cartas' => $cartasEnMano,
                 'jugadas' => $cartasJugadas,
                 'faltas_recibidas' => $faltasRecibidas,
@@ -228,10 +230,11 @@ class MisCartasController extends Controller
             ->where('estado', 'jugada')
             ->where('jornada_efecto', $proximaJornada + 1)
             ->whereHas('tipoCarta.categoria', fn ($q) => $q->where('nombre', 'Faltas'))
-            ->exists();
+            ->count();
+        $maxFaltas = (int) ($liga->max_faltas_jornada ?? 1);
 
-        if ($yaJugadaEstaJornada) {
-            return response()->json(['message' => 'Solo puedes jugar 1 Falta por jornada.'], 422);
+        if ($yaJugadaEstaJornada >= $maxFaltas) {
+            return response()->json(['message' => $maxFaltas === 1 ? 'Solo puedes jugar 1 Falta por jornada.' : "Solo puedes jugar {$maxFaltas} Faltas por jornada."], 422);
         }
 
         if ($error = $this->comprobarExpulsion($liga, $request->user(), $proximaJornada, 'Faltas')) {
@@ -620,9 +623,11 @@ class MisCartasController extends Controller
             ->whereHas('tipoCarta.categoria', fn ($q) => $q->where('nombre', 'Jugadas'))
             ->count();
 
-        if ($yaJugadas >= self::LIMITE_JUGADAS_POR_JORNADA) {
+        $limite = (int) ($liga->max_jugadas_jornada ?? self::LIMITE_JUGADAS_POR_JORNADA);
+
+        if ($yaJugadas >= $limite) {
             return response()->json([
-                'message' => 'Ya has jugado '.self::LIMITE_JUGADAS_POR_JORNADA.' cartas de Jugadas para esta jornada — es el máximo permitido (al menos de momento).',
+                'message' => "Ya has jugado {$limite} cartas de Jugadas para esta jornada: es el máximo de tu liga.",
             ], 422);
         }
 

@@ -76,7 +76,8 @@ retroactivas**.
   pasas, no puedes **jugar** hasta fundir (o jugar) alguna, aunque sí recibir.
 - **Reparto semanal** tras cerrar y calcular goleadores: una Jugada y una Falta por jugador
   más el bonus para el Top 3 de la jornada.
-- Límites por jornada: **2 Jugadas** y **1 Falta**, Escudo incluido.
+- Límites por jornada, **configurables por liga** (Admin → Configuración de cartas): de partida
+  **2 Jugadas** y **1 Falta**, Escudo incluido. Desde el 17/12/2026, BasiLiga juega **3 Jugadas**.
 - El aviso de **cartas sin jugar** solo salta si de verdad puedes jugarlas (respeta esos
   límites y la Expulsión) y separa Jugadas y Faltas (`CartasSinJugar`).
 - El admin puede **dar una tirada** a un jugador y **retirar una carta** del catálogo

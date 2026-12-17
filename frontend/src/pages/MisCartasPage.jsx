@@ -349,11 +349,11 @@ function BotonAbrirSobres({ sinAbrir, onAbrir, abriendo }) {
   )
 }
 
-function GuiaCartas({ tope }) {
+function GuiaCartas({ tope, maxJugadas = 2, maxFaltas = 1 }) {
   const puntos = [
     { icono: '🎁', titulo: 'Cómo llegan', texto: 'Cuando se cierra cada jornada se reparten cartas nuevas, y los 3 primeros de esa jornada reciben una extra. Llegan en sobres cerrados: ábrelos desde aquí.' },
-    { icono: '⚡', titulo: 'Jugadas', texto: 'Las juegas sobre ti mismo, para la próxima jornada y antes de que empiece. Algunas piden elegir un partido (acuérdate de pronosticarlo: si no, la carta no cuenta); otras se aplican solas a toda la jornada. Se resuelven cuando la jornada se cierra.' },
-    { icono: '🎯', titulo: 'Faltas', texto: 'Se las juegas a un rival y afectan a la jornada siguiente. Solo puedes jugar 1 Falta por jornada, y no puedes repetir rival dos semanas seguidas.' },
+    { icono: '⚡', titulo: 'Jugadas', texto: `Las juegas sobre ti mismo, para la próxima jornada y antes de que empiece. Algunas piden elegir un partido (acuérdate de pronosticarlo: si no, la carta no cuenta); otras se aplican solas a toda la jornada. Se resuelven cuando la jornada se cierra.` + ` Puedes jugar hasta ${maxJugadas} por jornada.` },
+    { icono: '🎯', titulo: 'Faltas', texto: `Se las juegas a un rival y afectan a la jornada siguiente. Solo puedes jugar ${maxFaltas === 1 ? '1 Falta' : `${maxFaltas} Faltas`} por jornada (el Escudo cuenta como Falta), y no puedes repetir rival dos semanas seguidas.` },
     { icono: '✋', titulo: 'Tu mano', texto: `Puedes guardar hasta ${tope} cartas. Si te pasas, no podrás jugar hasta fundir alguna. Una carta jugada o fundida no se puede recuperar.` },
     { icono: '🔨', titulo: 'La Forja', texto: 'Funde las cartas que no quieras y ganarás puntos según su rareza. Con los puntos, compra en la Forja una tirada con una rareza mínima asegurada.' },
     { icono: '🛒', titulo: 'El Mercado', texto: 'Cada pocos días salen 3 cartas con precio, las mismas para todos. Se pagan con los puntos de la Forja y cada uno compra en su propio mercado: comprar no se la quita a nadie.' },
@@ -631,7 +631,7 @@ function MisCartasPage() {
           </form>
         </div>
 
-        {guiaAbierta && <GuiaCartas tope={data.tope_mano_cartas} />}
+        {guiaAbierta && <GuiaCartas tope={data.tope_mano_cartas} maxJugadas={data.max_jugadas_jornada} maxFaltas={data.max_faltas_jornada} />}
 
         {sobreTope && (
           <div className="bg-red-500/10 border-t border-red-500/20 px-4 py-2.5">

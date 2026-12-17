@@ -397,17 +397,24 @@ function EstadoJornadaCartas({ jornadaJugable }) {
   )
 }
 
-function Pestana({ activa, onClick, children, contador, colorContador }) {
+// En el móvil: icono arriba y texto pequeño debajo, para que quepan las 6 sin cortarse.
+// Desde tablet: icono y texto en línea, como antes.
+function Pestana({ activa, onClick, children, icono, contador, colorContador }) {
   return (
     <button
       onClick={onClick}
-      className={`flex-1 font-body text-xs sm:text-sm font-semibold px-2 sm:px-3 py-2.5 border-b-2 transition ${
-        activa ? 'border-acento text-texto' : 'border-transparent text-borde hover:text-texto'
+      aria-current={activa ? 'page' : undefined}
+      className={`relative flex-1 min-w-0 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 font-body font-semibold px-0.5 sm:px-3 py-2 sm:py-2.5 border-b-2 transition ${
+        activa ? 'border-acento text-texto bg-acento/5' : 'border-transparent text-borde hover:text-texto'
       }`}
     >
-      {children}
+      <span className="text-lg sm:text-sm leading-none" aria-hidden="true">{icono}</span>
+      <span className="text-[10px] sm:text-sm leading-tight max-w-full truncate">{children}</span>
       {contador > 0 && (
-        <span className={`ml-1.5 text-xs font-bold ${colorContador ?? 'text-borde'}`}>({contador})</span>
+        <span className={`absolute top-0.5 right-0.5 sm:static text-[10px] sm:text-xs font-bold leading-none ${colorContador ?? 'text-borde'}`}>
+          <span className="sm:hidden">{contador}</span>
+          <span className="hidden sm:inline">({contador})</span>
+        </span>
       )}
     </button>
   )
@@ -642,23 +649,23 @@ function MisCartasPage() {
         )}
 
         <div className="flex border-t border-b border-borde/20">
-          <Pestana activa={pestana === 'mano'} onClick={() => setPestana('mano')} contador={data.cartas.length}>
+          <Pestana activa={pestana === 'mano'} onClick={() => setPestana('mano')} icono="🃏" contador={data.cartas.length}>
             Mano
           </Pestana>
-          <Pestana activa={pestana === 'jugadas'} onClick={() => setPestana('jugadas')} contador={data.jugadas.length} colorContador="text-premio">
+          <Pestana activa={pestana === 'jugadas'} onClick={() => setPestana('jugadas')} icono="⚡" contador={data.jugadas.length} colorContador="text-premio">
             Jugadas
           </Pestana>
-          <Pestana activa={pestana === 'amenazas'} onClick={() => setPestana('amenazas')} contador={data.faltas_recibidas.length} colorContador="text-red-500">
+          <Pestana activa={pestana === 'amenazas'} onClick={() => setPestana('amenazas')} icono="🎯" contador={data.faltas_recibidas.length} colorContador="text-red-500">
             Amenazas
           </Pestana>
-          <Pestana activa={pestana === 'historial'} onClick={() => setPestana('historial')}>
+          <Pestana activa={pestana === 'historial'} onClick={() => setPestana('historial')} icono="📜">
             Historial
           </Pestana>
-          <Pestana activa={pestana === 'forja'} onClick={() => setPestana('forja')}>
-            🔨 Forja
+          <Pestana activa={pestana === 'forja'} onClick={() => setPestana('forja')} icono="🔨">
+            Forja
           </Pestana>
-          <Pestana activa={pestana === 'mercado'} onClick={() => setPestana('mercado')}>
-            🛒 Mercado
+          <Pestana activa={pestana === 'mercado'} onClick={() => setPestana('mercado')} icono="🛒">
+            Mercado
           </Pestana>
         </div>
 
